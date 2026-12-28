@@ -9,6 +9,10 @@ on:
     - cron: "0 4 * * *"
     - cron: "50 15 * * *"
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -47,5 +51,32 @@ jobs:
           python -m pip install -e .
 
       - name: Working
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            case "${{ github.event.schedule }}" in
+              "10 16 * * *") local_time="00:10" ;;
+              "0 4 * * *") local_time="12:00" ;;
+              "50 15 * * *") local_time="23:50" ;;
+              *) local_time="" ;;
+            esac
+
+            if [ -n "$local_time" ]; then
+              target=$(TZ=Asia/Shanghai date -d "today $local_time" +%s)
+              now=$(date +%s)
+              if [ "$target" -gt "$now" ]; then
+                target=$((target - 86400))
+              fi
+              cutoff=$(date -u -d "@$((target - 300))" +%Y-%m-%dT%H:%M:%SZ)
+              jq_program=".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | select(.created_at >= \"${cutoff}\") | select(.status == \"queued\" or .status == \"in_progress\" or .status == \"waiting\" or .status == \"requested\" or .status == \"pending\" or .conclusion == \"success\") | .id"
+              duplicate=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/checkin.yml/runs?per_page=30" --jq "$jq_program" | head -n 1)
+
+              if [ -n "$duplicate" ]; then
+                echo "Run #${duplicate} already covers this schedule; skipping duplicate check-in."
+                exit 0
+              fi
+            fi
+          fi
+
           smzdm-bot run
