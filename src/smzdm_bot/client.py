@@ -57,7 +57,13 @@ class SmzdmClient:
             or self._parsed_cookies.get("v")
             or self._app_profile.version
         )
-        self._device_id = self._parsed_cookies.get("device_id", "")
+        self._device_id = (
+            self._parsed_cookies.get("device_id")
+            or self._parsed_cookies.get("pr_device_id")
+            or self._parsed_cookies.get("pr_new_device_id")
+            or self._parsed_cookies.get("device_rid")
+            or ""
+        )
 
         # Android requires a generated SK. The verified iPhone requests authenticate
         # with Cookie only and do not include SK in their signed form.
