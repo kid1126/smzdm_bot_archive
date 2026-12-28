@@ -2,16 +2,12 @@ name: Check in
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Build image"]
-    types:
-      - completed
 
-  # UTC time, Beijing 00:10 / 12:00 / 23:50
+  # UTC time: Beijing 00:10 / 12:00 / 23:50
   schedule:
-    - cron: "10 16,4,15 * * *"
-
-  workflow_call:
+    - cron: "10 16 * * *"
+    - cron: "0 4 * * *"
+    - cron: "50 15 * * *"
 
 jobs:
   run:
