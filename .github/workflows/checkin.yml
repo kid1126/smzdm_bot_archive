@@ -6,8 +6,11 @@ on:
   # UTC time: Beijing 00:10 / 12:00 / 23:50
   schedule:
     - cron: "10 16 * * *"
+    - cron: "12 16 * * *"
     - cron: "0 4 * * *"
+    - cron: "5 4 * * *"
     - cron: "50 15 * * *"
+    - cron: "55 15 * * *"
 
 permissions:
   contents: read
@@ -56,9 +59,9 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             case "${{ github.event.schedule }}" in
-              "10 16 * * *") local_time="00:10" ;;
-              "0 4 * * *") local_time="12:00" ;;
-              "50 15 * * *") local_time="23:50" ;;
+              "10 16 * * *"|"12 16 * * *") local_time="00:10" ;;
+              "0 4 * * *"|"5 4 * * *") local_time="12:00" ;;
+              "50 15 * * *"|"55 15 * * *") local_time="23:50" ;;
               *) local_time="" ;;
             esac
 
