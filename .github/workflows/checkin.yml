@@ -7,9 +7,11 @@ on:
     types:
       - completed
 
-  # UTC time, Beijing 08:30 / 16:30 / 00:30
+  # UTC time, Beijing 00:10 / 12:00 / 23:50
   schedule:
-    - cron: "01 0,8,16 * * *"
+    - cron: "10 16,4,15 * * *"
+
+  workflow_call:
 
 jobs:
   run:
@@ -17,11 +19,24 @@ jobs:
     env:
       SMZDM_COOKIE: ${{ secrets.ANDROID_COOKIE }}
       SMZDM_SK: ${{ secrets.SK }}
+      SMZDM_ENABLE_FOLLOW_TASKS: ${{ vars.SMZDM_ENABLE_FOLLOW_TASKS }}
+      SMZDM_ENABLE_TESTING_TASKS: ${{ vars.SMZDM_ENABLE_TESTING_TASKS }}
+      SMZDM_ENABLE_ACTIVITY_REWARD_CLAIMS: ${{ vars.SMZDM_ENABLE_ACTIVITY_REWARD_CLAIMS }}
+      SMZDM_NOTIFY_ENABLED: ${{ vars.SMZDM_NOTIFY_ENABLED }}
+      SMZDM_NOTIFY_CHANNELS: ${{ vars.SMZDM_NOTIFY_CHANNELS }}
+      SMZDM_NOTIFY_ON_SUCCESS: ${{ vars.SMZDM_NOTIFY_ON_SUCCESS }}
+      SMZDM_NOTIFY_ON_FAILURE: ${{ vars.SMZDM_NOTIFY_ON_FAILURE }}
       SMZDM_PUSH_PLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}
       SMZDM_SC_KEY: ${{ secrets.SC_KEY }}
       SMZDM_TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
       SMZDM_TG_USER_ID: ${{ secrets.TG_USER_ID }}
       SMZDM_TG_API_BASE: ${{ secrets.TG_BOT_API }}
+      SMZDM_BARK_PUSH: ${{ secrets.SMZDM_BARK_PUSH }}
+      SMZDM_FEISHU_WEBHOOK: ${{ secrets.SMZDM_FEISHU_WEBHOOK }}
+      SMZDM_FEISHU_SECRET: ${{ secrets.SMZDM_FEISHU_SECRET }}
+      SMZDM_DINGTALK_WEBHOOK: ${{ secrets.SMZDM_DINGTALK_WEBHOOK }}
+      SMZDM_DINGTALK_SECRET: ${{ secrets.SMZDM_DINGTALK_SECRET }}
+      SMZDM_WECOM_WEBHOOK: ${{ secrets.SMZDM_WECOM_WEBHOOK }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6

@@ -54,13 +54,16 @@ def run_all_accounts(settings: Settings | None = None) -> list[AccountTaskResult
         if all_succeeded
         else notification_config.notify_on_failure
     )
+    message = "\n\n".join(task_result.to_message() for task_result in task_results)
+    if task_results:
+        logger.info("运行结果：\n{}", message)
     if notification_config.notify_enabled and should_notify and task_results:
         successful_account_count = sum(1 for task_result in task_results if task_result.success)
         try:
             send_configured_notifications(
                 notification_config,
                 title=f"什么值得买签到 ({successful_account_count}/{len(task_results)})",
-                content="\n\n".join(task_result.to_message() for task_result in task_results),
+                content=message,
             )
         except Exception:
             logger.warning("Notification failed; account results are unchanged")
